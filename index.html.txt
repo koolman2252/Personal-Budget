@@ -1,0 +1,1071 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Budget</title>
+
+<!-- PWA settings -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#47745b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Budget">
+
+<style>
+:root {
+  --bg:#f5f6f4;
+  --surface:#fff;
+  --ink:#26332d;
+  --muted:#78837c;
+  --line:#e5e9e5;
+  --green:#47745b;
+  --green-light:#eaf1eb;
+  --red:#b64e4e;
+  --red-light:#f8eaea;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  font-size:14px;
+}
+
+header {
+  padding:30px 5%;
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+}
+
+header h1 {margin:0 0 6px;font-size:26px;font-weight:650}
+header p {margin:0;color:var(--muted)}
+main {max-width:1350px;margin:auto;padding:26px 5% 60px}
+h2 {font-size:19px;margin:0 0 16px}
+h3 {font-size:15px;margin:0 0 5px}
+section {margin-bottom:30px}
+
+.panel {
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:20px;
+  margin-bottom:16px;
+}
+
+.settings {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:14px;
+}
+
+label {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  font-weight:600;
+}
+
+input,select {
+  width:100%;
+  margin-top:7px;
+  padding:10px 11px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:white;
+  color:var(--ink);
+  font:inherit;
+}
+
+input:focus,select:focus {
+  outline:2px solid #b7cdbd;
+  border-color:var(--green);
+}
+
+button {
+  border:0;
+  border-radius:8px;
+  padding:10px 14px;
+  background:var(--green);
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  font-size:13px;
+}
+
+button.secondary {background:var(--green-light);color:var(--green)}
+button.danger {background:var(--red-light);color:var(--red)}
+button.small {padding:7px 10px;font-size:12px}
+.actions {display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+
+.summary {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:13px;
+}
+
+.metric {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:17px;
+}
+
+.metric span {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:8px;
+}
+
+.metric strong {font-size:22px;font-weight:650}
+.positive {color:var(--green)!important}
+.negative {color:var(--red)!important}
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;min-width:900px}
+
+th {
+  text-align:left;
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  padding:10px 8px;
+  border-bottom:1px solid var(--line);
+}
+
+td {
+  padding:8px;
+  border-bottom:1px solid var(--line);
+  vertical-align:middle;
+}
+
+td input,td select {margin:0;min-width:90px}
+td input[type=checkbox] {width:auto;min-width:0}
+td:last-child {text-align:right}
+.empty {padding:22px;text-align:center;color:var(--muted)}
+
+.pay-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(285px,1fr));
+  gap:14px;
+}
+
+.pay-card {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:13px;
+  overflow:hidden;
+}
+
+.pay-head {
+  padding:17px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.pay-head p {margin:5px 0;color:var(--muted);font-size:12px}
+.pay-balance {font-size:20px;font-weight:700;white-space:nowrap}
+
+.pill {
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:20px;
+  background:var(--green-light);
+  color:var(--green);
+  font-size:11px;
+}
+
+.pay-body {padding:12px 17px 17px}
+
+.pay-line {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:8px 0;
+  border-bottom:1px solid #f0f2f0;
+  font-size:12px;
+}
+
+.pay-line span:last-child {font-weight:600;text-align:right}
+.pay-line.small {color:var(--muted)}
+
+.occurrence-paid {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+
+.occurrence-paid input {margin:0;width:auto}
+
+.pay-summary-box {
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px;
+  margin-top:13px;
+}
+
+.pay-summary-box.expenses {background:#f7f8f6}
+
+.pay-summary-box.remaining {
+  background:var(--green-light);
+  border-color:#d8e5da;
+}
+
+.pay-summary-box.negative-balance {
+  background:var(--red-light);
+  border-color:#eed6d6;
+}
+
+.pay-summary-label {
+  display:block;
+  font-size:11px;
+  font-weight:650;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--muted);
+  margin-bottom:7px;
+}
+
+.pay-summary-amount {
+  display:block;
+  font-size:21px;
+  font-weight:750;
+}
+
+.pay-summary-box.remaining .pay-summary-label,
+.pay-summary-box.remaining .pay-summary-amount {
+  color:var(--green);
+}
+
+.pay-summary-box.negative-balance .pay-summary-label,
+.pay-summary-box.negative-balance .pay-summary-amount {
+  color:var(--red);
+}
+
+.note {color:var(--muted);font-size:12px;line-height:1.6}
+.month-tools {display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+.month-tools label {width:190px}
+footer {color:var(--muted);font-size:12px;text-align:center;padding:20px}
+
+@media(max-width:600px) {
+  header {padding:23px 5%}
+  main {padding-top:18px}
+  .panel {padding:14px}
+  .pay-head {padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Personal Budget</h1>
+  <p>Your biweekly paycheques, monthly cash flow and savings in one place.</p>
+</header>
+
+<main>
+
+<section>
+  <h2>Budget overview</h2>
+  <div class="summary">
+    <div class="metric">
+      <span>Monthly income</span>
+      <strong id="monthlyIncome">$0.00</strong>
+    </div>
+    <div class="metric">
+      <span>Monthly expenses</span>
+      <strong id="monthlyExpenses">$0.00</strong>
+    </div>
+    <div class="metric">
+      <span>Monthly savings</span>
+      <strong id="monthlySavings">$0.00</strong>
+    </div>
+    <div class="metric">
+      <span>Monthly remaining</span>
+      <strong id="monthlyRemaining">$0.00</strong>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Budget settings</h2>
+  <div class="settings">
+    <label>Next payday
+      <input id="nextPayday" type="date">
+    </label>
+    <label>Usual take-home pay ($)
+      <input id="payAmount" type="number" step="0.01">
+    </label>
+    <label>Opening balance ($)
+      <input id="openingBalance" type="number" step="0.01">
+    </label>
+    <label>Pay periods shown
+      <select id="periodCount">
+        <option value="4">4 periods</option>
+        <option value="6">6 periods</option>
+        <option value="8">8 periods</option>
+        <option value="12">12 periods</option>
+      </select>
+    </label>
+  </div>
+  <p class="note">
+    The opening balance is the amount you have available before the first displayed payday.
+    Each period's ending balance automatically carries into the next period.
+  </p>
+  <div class="actions">
+    <button onclick="saveSettings()">Save settings</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Additional income</h2>
+  <p class="note">
+    Add income outside your regular biweekly pay, using the date you expect to receive it.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Income source</th><th>Payment date</th><th>Amount ($)</th><th></th></tr>
+      </thead>
+      <tbody id="incomeRows"></tbody>
+    </table>
+  </div>
+  <div class="actions">
+    <button onclick="addRow('income')">+ Add income</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Expenses</h2>
+  <p class="note">
+    Choose how often each expense occurs. Start and end dates control when it is included in your budget.
+    Leave the end date blank for ongoing expenses.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Expense</th>
+          <th>Category</th>
+          <th>Frequency</th>
+          <th>Start date</th>
+          <th>End date</th>
+          <th>Amount ($)</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="expenseRows"></tbody>
+    </table>
+  </div>
+  <div class="actions">
+    <button onclick="addRow('expense')">+ Add expense</button>
+  </div>
+  <p class="note">
+    Each recurring occurrence has its own paid checkbox in the pay period cards.
+  </p>
+</section>
+
+<section class="panel">
+  <h2>Savings contributions</h2>
+  <p class="note">
+    Track money you intend to move into savings. Contributions reduce the available balance in the pay period.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Savings goal</th><th>Contribution date</th><th>Amount ($)</th><th></th></tr>
+      </thead>
+      <tbody id="savingRows"></tbody>
+    </table>
+  </div>
+  <div class="actions">
+    <button onclick="addRow('saving')">+ Add savings contribution</button>
+  </div>
+</section>
+
+<section>
+  <h2>Paycheque breakdown</h2>
+  <p class="note">
+    Each pay period starts with the balance carried forward from the previous period.
+    Recurring bills appear automatically on their scheduled dates.
+  </p>
+  <div class="pay-grid" id="payPeriods"></div>
+</section>
+
+<section class="panel">
+  <h2>Monthly breakdown</h2>
+  <div class="month-tools">
+    <label>Select month
+      <input type="month" id="monthPicker">
+    </label>
+  </div>
+  <div class="summary">
+    <div class="metric">
+      <span>Regular paycheques</span>
+      <strong id="monthPayCount">0</strong>
+    </div>
+    <div class="metric">
+      <span>Total income</span>
+      <strong id="monthIncome">$0.00</strong>
+    </div>
+    <div class="metric">
+      <span>Total expenses</span>
+      <strong id="monthExpenses">$0.00</strong>
+    </div>
+    <div class="metric">
+      <span>Total savings</span>
+      <strong id="monthSavings">$0.00</strong>
+    </div>
+    <div class="metric">
+      <span>Monthly cash flow</span>
+      <strong id="monthRemaining">$0.00</strong>
+    </div>
+  </div>
+  <p class="note">
+    Monthly cash flow is income minus expenses and savings for that calendar month.
+    It does not add the carry-forward balance again, so money is not double-counted.
+  </p>
+</section>
+
+<section class="panel">
+  <h2>Data management</h2>
+  <p class="note">
+    Your budget saves automatically in this browser. Export a backup if you want to move your budget to another device or browser.
+  </p>
+  <div class="actions">
+    <button class="secondary" onclick="exportData()">Export backup</button>
+    <button class="secondary" onclick="$('importFile').click()">Import backup</button>
+    <button class="danger" onclick="resetData()">Reset budget</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+</section>
+
+</main>
+<footer>Personal Budget · All amounts in CAD</footer>
+
+<script>
+const KEY = 'personalBudgetV5';
+const $ = id => document.getElementById(id);
+
+let data = {
+  settings: {
+    nextPayday:'2026-12-10',
+    payAmount:1426,
+    openingBalance:0,
+    periodCount:6
+  },
+  income:[],
+  expense:[],
+  saving:[],
+  paidOccurrences:{}
+};
+
+const categories = [
+  'Housing','Utilities','Groceries','Transportation','Insurance',
+  'Phone','Debt','Personal','Entertainment','Subscriptions','Other'
+];
+
+function num(v) {
+  const n=Number(v);
+  return Number.isFinite(n)?n:0;
+}
+
+function money(v) {
+  return new Intl.NumberFormat('en-CA',{
+    style:'currency',currency:'CAD'
+  }).format(num(v));
+}
+
+function esc(v) {
+  return String(v??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+function dateObj(s) {
+  if(!s) return null;
+  const [y,m,d]=s.split('-').map(Number);
+  return new Date(y,m-1,d);
+}
+
+function dateString(d) {
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+function addDays(date,days) {
+  const d=new Date(date);
+  d.setDate(d.getDate()+days);
+  return d;
+}
+
+function fmtDate(s) {
+  const d=typeof s==='string'?dateObj(s):s;
+  return d?d.toLocaleDateString('en-CA',{
+    month:'short',day:'numeric',year:'numeric'
+  }):'';
+}
+
+function persist() {
+  localStorage.setItem(KEY,JSON.stringify(data));
+}
+
+function periods() {
+  const start=dateObj(data.settings.nextPayday);
+  if(!start) return [];
+  const count=Number(data.settings.periodCount)||6;
+  const result=[];
+
+  for(let i=0;i<count;i++) {
+    const from=addDays(start,i*14);
+    const to=addDays(from,13);
+    result.push({
+      from:dateString(from),
+      to:dateString(to),
+      pay:num(data.settings.payAmount)
+    });
+  }
+  return result;
+}
+
+function inRange(date,from,to) {
+  return !!date && date>=from && date<=to;
+}
+
+/* Recurring expense scheduling */
+function getExpenseOccurrences(expense,from,to) {
+  const start=expense.startDate||expense.date;
+  if(!start) return [];
+
+  const end=expense.endDate||'9999-12-31';
+  const startDate=dateObj(start);
+  const endDate=dateObj(end);
+
+  if(!startDate||!endDate||endDate<startDate) return [];
+
+  const frequency=expense.frequency||'Once';
+  const results=[];
+
+  if(frequency==='Once') {
+    if(inRange(start,from,to)) {
+      results.push({...expense,occurrenceDate:start});
+    }
+    return results;
+  }
+
+  const rangeStart=dateObj(from);
+  const rangeEnd=dateObj(to);
+  if(!rangeStart||!rangeEnd||rangeEnd<startDate) return [];
+
+  let current=new Date(startDate);
+
+  if(frequency==='Weekly') {
+    const days=Math.max(0,Math.floor((rangeStart-startDate)/86400000));
+    const jumps=Math.floor(days/7);
+    current=addDays(startDate,jumps*7);
+    while(current<rangeStart) current=addDays(current,7);
+
+  } else if(frequency==='Biweekly') {
+    const days=Math.max(0,Math.floor((rangeStart-startDate)/86400000));
+    const jumps=Math.floor(days/14);
+    current=addDays(startDate,jumps*14);
+    while(current<rangeStart) current=addDays(current,14);
+
+  } else if(frequency==='Monthly') {
+    let months=Math.max(0,
+      (rangeStart.getFullYear()-startDate.getFullYear())*12
+      +rangeStart.getMonth()-startDate.getMonth()
+    );
+    current=addMonthsFromStart(startDate,months);
+    while(current<rangeStart) {
+      months++;
+      current=addMonthsFromStart(startDate,months);
+    }
+
+  } else if(frequency==='Yearly') {
+    let years=Math.max(0,rangeStart.getFullYear()-startDate.getFullYear());
+    current=addYearsFromStart(startDate,years);
+    while(current<rangeStart) {
+      years++;
+      current=addYearsFromStart(startDate,years);
+    }
+  }
+
+  while(current<=rangeEnd&&current<=endDate) {
+    if(current>=rangeStart) {
+      results.push({
+        ...expense,
+        occurrenceDate:dateString(current)
+      });
+    }
+
+    if(frequency==='Weekly') {
+      current=addDays(current,7);
+    } else if(frequency==='Biweekly') {
+      current=addDays(current,14);
+    } else if(frequency==='Monthly') {
+      const monthIndex=
+        (current.getFullYear()-startDate.getFullYear())*12
+        +current.getMonth()-startDate.getMonth()+1;
+      current=addMonthsFromStart(startDate,monthIndex);
+    } else if(frequency==='Yearly') {
+      const yearIndex=current.getFullYear()-startDate.getFullYear()+1;
+      current=addYearsFromStart(startDate,yearIndex);
+    } else {
+      break;
+    }
+  }
+
+  return results;
+}
+
+function addMonthsFromStart(start,months) {
+  const targetMonth=start.getMonth()+months;
+  const year=start.getFullYear()+Math.floor(targetMonth/12);
+  const month=targetMonth%12;
+  const lastDay=new Date(year,month+1,0).getDate();
+  return new Date(year,month,Math.min(start.getDate(),lastDay));
+}
+
+function addYearsFromStart(start,years) {
+  const year=start.getFullYear()+years;
+  const month=start.getMonth();
+  const lastDay=new Date(year,month+1,0).getDate();
+  return new Date(year,month,Math.min(start.getDate(),lastDay));
+}
+
+function occurrenceKey(expense,occurrenceDate) {
+  return `${expense.id||expense._index}_${occurrenceDate}`;
+}
+
+function renderRows(type) {
+  const target=$(type+'Rows');
+  const rows=data[type]||[];
+
+  if(!rows.length) {
+    target.innerHTML=`<tr><td colspan="${type==='expense'?7:4}" class="empty">No entries yet.</td></tr>`;
+    return;
+  }
+
+  target.innerHTML=rows.map((item,i)=>{
+    const remove=`<button class="danger small" onclick="removeRow('${type}',${i})">Remove</button>`;
+
+    if(type==='income') return `
+      <tr>
+        <td><input value="${esc(item.name)}" placeholder="Income source"
+          onchange="update('${type}',${i},'name',this.value)"></td>
+        <td><input type="date" value="${esc(item.date)}"
+          onchange="update('${type}',${i},'date',this.value)"></td>
+        <td><input type="number" step="0.01" value="${esc(item.amount)}"
+          onchange="update('${type}',${i},'amount',this.value)"></td>
+        <td>${remove}</td>
+      </tr>`;
+
+    if(type==='expense') return `
+      <tr>
+        <td><input value="${esc(item.name)}" placeholder="Expense name"
+          onchange="update('${type}',${i},'name',this.value)"></td>
+        <td><select onchange="update('${type}',${i},'category',this.value)">
+          ${categories.map(c=>`<option ${item.category===c?'selected':''}>${c}</option>`).join('')}
+        </select></td>
+        <td><select onchange="update('${type}',${i},'frequency',this.value)">
+          ${['Once','Weekly','Biweekly','Monthly','Yearly'].map(f=>
+            `<option value="${f}" ${(item.frequency||'Once')===f?'selected':''}>${f}</option>`
+          ).join('')}
+        </select></td>
+        <td><input type="date" value="${esc(item.startDate||item.date||'')}"
+          onchange="update('${type}',${i},'startDate',this.value)"></td>
+        <td><input type="date" value="${esc(item.endDate||'')}"
+          onchange="update('${type}',${i},'endDate',this.value)"></td>
+        <td><input type="number" step="0.01" value="${esc(item.amount)}"
+          onchange="update('${type}',${i},'amount',this.value)"></td>
+        <td>${remove}</td>
+      </tr>`;
+
+    return `
+      <tr>
+        <td><input value="${esc(item.name)}" placeholder="Savings goal"
+          onchange="update('${type}',${i},'name',this.value)"></td>
+        <td><input type="date" value="${esc(item.date)}"
+          onchange="update('${type}',${i},'date',this.value)"></td>
+        <td><input type="number" step="0.01" value="${esc(item.amount)}"
+          onchange="update('${type}',${i},'amount',this.value)"></td>
+        <td>${remove}</td>
+      </tr>`;
+  }).join('');
+}
+
+function addRow(type) {
+  const item=type==='expense'
+    ? {
+        id:crypto.randomUUID(),
+        name:'',
+        category:'Other',
+        frequency:'Once',
+        startDate:'',
+        endDate:'',
+        amount:0
+      }
+    : {name:'',date:'',amount:0};
+
+  data[type].push(item);
+  persist();
+  render();
+}
+
+function removeRow(type,index) {
+  data[type].splice(index,1);
+  persist();
+  render();
+}
+
+function update(type,index,key,value) {
+  data[type][index][key]=key==='amount'?num(value):value;
+  persist();
+  render();
+}
+
+function toggleOccurrence(key,checked) {
+  data.paidOccurrences[key]=checked;
+  persist();
+  renderPeriods();
+}
+
+/* Pay period cards and separate summary boxes */
+function renderPeriods() {
+  let carry=num(data.settings.openingBalance);
+
+  $('payPeriods').innerHTML=periods().map((p,i)=>{
+    const opening=carry;
+
+    const extra=data.income
+      .filter(x=>inRange(x.date,p.from,p.to))
+      .reduce((s,x)=>s+num(x.amount),0);
+
+    const expenses=data.expense.flatMap((x,index)=>
+      getExpenseOccurrences({...x,_index:index},p.from,p.to)
+    );
+
+    const savings=data.saving.filter(x=>inRange(x.date,p.from,p.to));
+
+    const expenseTotal=expenses.reduce((s,x)=>s+num(x.amount),0);
+    const savingTotal=savings.reduce((s,x)=>s+num(x.amount),0);
+    const totalDeductions=expenseTotal+savingTotal;
+
+    const totalIncome=p.pay+extra;
+    const available=opening+totalIncome;
+    const ending=available-totalDeductions;
+
+    carry=ending;
+
+    const sign=ending<0?'negative':'positive';
+    const openingSign=opening<0?'negative':'positive';
+
+    const expenseLines=expenses.map(x=>{
+      const key=occurrenceKey(x,x.occurrenceDate);
+      const paid=!!data.paidOccurrences[key];
+
+      return `
+        <div class="pay-line">
+          <span>
+            ${esc(x.name||'Unnamed expense')}
+            <span class="note">${fmtDate(x.occurrenceDate)}</span>
+          </span>
+          <span class="occurrence-paid">
+            ${money(x.amount)}
+            <input type="checkbox"
+              title="Mark this occurrence paid"
+              ${paid?'checked':''}
+              onchange="toggleOccurrence('${esc(key)}',this.checked)">
+          </span>
+        </div>`;
+    }).join('');
+
+    const savingLines=savings.map(x=>`
+      <div class="pay-line">
+        <span>${esc(x.name||'Savings contribution')}</span>
+        <span>${money(x.amount)}</span>
+      </div>`).join('');
+
+    const extraLine=extra!==0?`
+      <div class="pay-line">
+        <span>Additional income</span>
+        <span>${money(extra)}</span>
+      </div>`:'';
+
+    return `
+      <article class="pay-card">
+        <div class="pay-head">
+          <div>
+            <h3>Pay period ${i+1}</h3>
+            <p>${fmtDate(p.from)} – ${fmtDate(p.to)}</p>
+            <span class="pill">Payday ${fmtDate(p.from)}</span>
+          </div>
+          <div class="pay-balance ${sign}">${money(ending)}</div>
+        </div>
+
+        <div class="pay-body">
+          <div class="pay-line">
+            <span>Balance carried in</span>
+            <span class="${openingSign}">${money(opening)}</span>
+          </div>
+
+          <div class="pay-line">
+            <span>Regular take-home pay</span>
+            <span>${money(p.pay)}</span>
+          </div>
+
+          ${extraLine}
+
+          <div class="pay-line">
+            <span>Total available</span>
+            <span>${money(available)}</span>
+          </div>
+
+          ${expenseLines||'<div class="pay-line small"><span>No expenses due in this period</span><span>—</span></div>'}
+
+          ${savingLines}
+
+          <div class="pay-summary-box expenses">
+            <span class="pay-summary-label">Total Expenses & Savings</span>
+            <span class="pay-summary-amount">${money(totalDeductions)}</span>
+          </div>
+
+          <div class="pay-summary-box ${ending<0?'negative-balance':'remaining'}">
+            <span class="pay-summary-label">Remaining Balance</span>
+            <span class="pay-summary-amount">${money(ending)}</span>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+}
+
+function monthlyTotals(month) {
+  if(!month) {
+    return {payCount:0,income:0,expenses:0,savings:0,remaining:0};
+  }
+
+  const [year,monthNum]=month.split('-').map(Number);
+  const first=new Date(year,monthNum-1,1);
+  const last=new Date(year,monthNum,0);
+  const start=dateObj(data.settings.nextPayday);
+
+  let payCount=0;
+
+  if(start) {
+    const diff=Math.floor((first-start)/86400000);
+    const index=Math.max(0,Math.ceil(diff/14));
+    let payday=addDays(start,index*14);
+
+    while(payday<=last) {
+      if(payday>=first) payCount++;
+      payday=addDays(payday,14);
+    }
+  }
+
+  const regularIncome=payCount*num(data.settings.payAmount);
+
+  const extra=data.income
+    .filter(x=>x.date&&x.date.slice(0,7)===month)
+    .reduce((s,x)=>s+num(x.amount),0);
+
+  const monthFrom=dateString(first);
+  const monthTo=dateString(last);
+
+  const expenses=data.expense
+    .flatMap(x=>getExpenseOccurrences(x,monthFrom,monthTo))
+    .reduce((s,x)=>s+num(x.amount),0);
+
+  const savings=data.saving
+    .filter(x=>x.date&&x.date.slice(0,7)===month)
+    .reduce((s,x)=>s+num(x.amount),0);
+
+  const income=regularIncome+extra;
+
+  return {
+    payCount,
+    income,
+    expenses,
+    savings,
+    remaining:income-expenses-savings
+  };
+}
+
+function renderSummaries() {
+  const month=$('monthPicker').value||data.settings.nextPayday.slice(0,7);
+  const totals=monthlyTotals(month);
+
+  $('monthlyIncome').textContent=money(totals.income);
+  $('monthlyExpenses').textContent=money(totals.expenses);
+  $('monthlySavings').textContent=money(totals.savings);
+  $('monthlyRemaining').textContent=money(totals.remaining);
+  $('monthlyRemaining').className=totals.remaining<0?'negative':'positive';
+
+  $('monthPayCount').textContent=totals.payCount;
+  $('monthIncome').textContent=money(totals.income);
+  $('monthExpenses').textContent=money(totals.expenses);
+  $('monthSavings').textContent=money(totals.savings);
+  $('monthRemaining').textContent=money(totals.remaining);
+  $('monthRemaining').className=totals.remaining<0?'negative':'positive';
+}
+
+function render() {
+  renderRows('income');
+  renderRows('expense');
+  renderRows('saving');
+  renderPeriods();
+  renderSummaries();
+}
+
+function saveSettings() {
+  data.settings.nextPayday=$('nextPayday').value;
+  data.settings.payAmount=num($('payAmount').value);
+  data.settings.openingBalance=num($('openingBalance').value);
+  data.settings.periodCount=Number($('periodCount').value);
+
+  $('monthPicker').value=data.settings.nextPayday.slice(0,7);
+  persist();
+  render();
+}
+
+function loadSettings() {
+  $('nextPayday').value=data.settings.nextPayday||'2026-12-10';
+  $('payAmount').value=data.settings.payAmount??1426;
+  $('openingBalance').value=data.settings.openingBalance??0;
+  $('periodCount').value=String(data.settings.periodCount||6);
+  $('monthPicker').value=(data.settings.nextPayday||'2026-12-10').slice(0,7);
+}
+
+function migrateExpenses() {
+  data.expense.forEach((x,index)=>{
+    if(!x.id) x.id='legacy_'+index+'_'+Date.now();
+    if(!x.frequency) x.frequency='Once';
+    if(!x.startDate&&x.date) x.startDate=x.date;
+    if(!x.endDate) x.endDate='';
+  });
+}
+
+function load() {
+  try {
+    const saved=JSON.parse(localStorage.getItem(KEY));
+
+    if(saved&&saved.settings&&Array.isArray(saved.income)
+      &&Array.isArray(saved.expense)&&Array.isArray(saved.saving)) {
+      data=saved;
+    }
+  } catch(e) {}
+
+  if(data.settings.openingBalance===undefined) {
+    data.settings.openingBalance=0;
+  }
+
+  if(!data.paidOccurrences) {
+    data.paidOccurrences={};
+  }
+
+  migrateExpenses();
+  persist();
+  loadSettings();
+  render();
+}
+
+function exportData() {
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='personal-budget-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+$('importFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];
+  if(!file) return;
+
+  try {
+    const imported=JSON.parse(await file.text());
+
+    if(!imported.settings||!Array.isArray(imported.income)
+      ||!Array.isArray(imported.expense)||!Array.isArray(imported.saving)) {
+      throw new Error('Invalid backup');
+    }
+
+    data=imported;
+
+    if(data.settings.openingBalance===undefined) {
+      data.settings.openingBalance=0;
+    }
+
+    if(!data.paidOccurrences) {
+      data.paidOccurrences={};
+    }
+
+    migrateExpenses();
+    persist();
+    loadSettings();
+    render();
+    alert('Budget imported successfully.');
+  } catch(err) {
+    alert('Could not import that file. Please select a valid budget backup.');
+  }
+
+  e.target.value='';
+});
+
+function resetData() {
+  if(!confirm('Are you sure you want to reset your entire budget? Export a backup first if you want to keep your data.')) return;
+
+  data={
+    settings:{
+      nextPayday:'2026-12-10',
+      payAmount:1426,
+      openingBalance:0,
+      periodCount:6
+    },
+    income:[],
+    expense:[],
+    saving:[],
+    paidOccurrences:{}
+  };
+
+  persist();
+  loadSettings();
+  render();
+}
+
+$('monthPicker').addEventListener('change',renderSummaries);
+
+load();
+</script>
+
+<!-- Register the app's offline service worker -->
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(registration => {
+        console.log("Budget app offline support enabled!");
+      })
+      .catch(error => {
+        console.error("Service worker registration failed:", error);
+      });
+  });
+}
+</script>
+
+</body>
+</html>
+

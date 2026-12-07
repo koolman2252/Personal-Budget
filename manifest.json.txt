@@ -1,0 +1,19 @@
+
+{
+  "name": "Personal Budget",
+  "short_name": "My Budget",
+  "description": "My personal biweekly budget tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#1f2937",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
